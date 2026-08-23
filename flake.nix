@@ -71,23 +71,33 @@
             url = "https://github.com/lvgl/lvgl/archive/refs/tags/v8.4.0.tar.gz";
             hash = "sha256-9IrcWUUsem3so8trM+0odNWpuqVEdtkqXOfJsV9kFFM=";
           };
+          corePackages = [
+            pkgs.codebook
+            esp-idf
+            zig-xtensa
+          ];
+          commonShell = {
+            LVGL_SOURCE_DIR = lvgl-source;
+          };
         in
         {
-          default = pkgs.mkShell {
-            packages = [
+          # Keep the setup closure focused on the command-line firmware and
+          # test toolchains. The default shell below still provides the GUI
+          # simulator and editor tooling, whose transitive closure is large.
+          setup = pkgs.mkShell (commonShell // {
+            packages = corePackages;
+          });
+          default = pkgs.mkShell (commonShell // {
+            packages = corePackages ++ [
               pkgs.sdl3
-              pkgs.codebook
               zls.packages.${system}.zls
-              esp-idf
-              zig-xtensa
             ];
-            LVGL_SOURCE_DIR = lvgl-source;
             SDL3_INCLUDE_DIR = "${pkgs.sdl3.dev}/include";
             SDL3_LIBRARY_DIR = "${pkgs.sdl3}/lib";
             shellHook = ''
               echo "ESP32-S3 environment: ESP-IDF $(idf.py --version | sed 's/^ESP-IDF //'), Zig $(zig version)"
             '';
-          };
+          });
         });
     };
 }

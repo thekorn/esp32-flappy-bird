@@ -1,21 +1,33 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "[setup] Ensuring Nix is installed"
-if ! dpkg-query -W -f='${Status}' nix-bin 2>/dev/null | grep -Fq 'install ok installed'; then
-  sudo apt-get update
-  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y nix-bin
-fi
+time_step() {
+  local label="$1"
+  shift
+  local start=$SECONDS
+  echo "[setup] $label"
+  "$@"
+  echo "[setup] $label completed in $((SECONDS - start))s"
+}
 
-# Debian Bookworm ships Nix 2.8, which cannot evaluate current nixpkgs. Use
-# Nix's binary upgrade mechanism to maintain a recent installation in the
-# system profile, then expose it ahead of Debian's /usr/bin/nix.
-if ! /nix/var/nix/profiles/default/bin/nix --version >/dev/null 2>&1; then
-  echo "[setup] Installing a current Nix in the system profile"
-  sudo nix upgrade-nix -p /nix/var/nix/profiles/default
-fi
-sudo ln -sfn /nix/var/nix/profiles/default/bin/nix /usr/local/bin/nix
-hash -r
+install_nix() {
+  if ! dpkg-query -W -f='${Status}' nix-bin 2>/dev/null | grep -Fq 'install ok installed'; then
+    sudo apt-get update
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y nix-bin
+  fi
+
+  # Debian Bookworm ships Nix 2.8, which cannot evaluate current nixpkgs. Use
+  # Nix's binary upgrade mechanism to maintain a recent installation in the
+  # system profile, then expose it ahead of Debian's /usr/bin/nix.
+  if ! /nix/var/nix/profiles/default/bin/nix --version >/dev/null 2>&1; then
+    echo "[setup] Installing a current Nix in the system profile"
+    sudo nix upgrade-nix -p /nix/var/nix/profiles/default
+  fi
+  sudo ln -sfn /nix/var/nix/profiles/default/bin/nix /usr/local/bin/nix
+  hash -r
+}
+
+time_step "Ensuring Nix is installed" install_nix
 
 echo "[setup] Enabling Nix flakes"
 nix_features="extra-experimental-features = nix-command flakes"
@@ -32,7 +44,8 @@ sudo chmod 0711 /nix/var/nix/daemon-socket
 echo "[setup] Verifying the flake development environment"
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 nix --version
-nix store ping
-nix develop "path:$repo_root" --command true
+nix store info
+time_step "Realizing the core development environment" \
+  nix develop "path:$repo_root#setup" --command true
 
 echo "[setup] Complete"

@@ -9,5 +9,5 @@ hash -r
 
 echo "[resume] Verifying Nix flakes"
 nix --version
-nix store ping
+nix store info
 nix flake --help >/dev/null
