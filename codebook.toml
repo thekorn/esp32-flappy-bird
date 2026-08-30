@@ -31,6 +31,8 @@ words = [
   "NOSYSTEM",
   "OOM",
   "opa",
+  "optionals",
+  "Patchelf",
   "pinout",
   "pkgs",
   "pname",

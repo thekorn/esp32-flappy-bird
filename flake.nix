@@ -86,7 +86,9 @@
             pname = "zcov";
             version = "0.1.0";
             src = zcov;
-            nativeBuildInputs = [ zig-xtensa ];
+            nativeBuildInputs = [ zig-xtensa ]
+              ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.autoPatchelfHook ];
+            buildInputs = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.glibc ];
 
             dontConfigure = true;
             buildPhase = ''
