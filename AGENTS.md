@@ -23,6 +23,11 @@
 - Build with `nix develop -c idf.py build`.
 - Before every commit, run `nix develop -c zig build test` and ensure all Zig
   tests pass.
+- Before every commit, run
+  `nix develop -c zig build lint -- --max-warnings 0` and ensure zlinter passes.
+- Before every commit, run
+  `nix develop -c zig-cov test --include=main/ --include=simulator/ --fail-under=70`
+  and ensure the coverage baseline passes.
 - Use `nix flake check --no-build` when changing the flake.
 - Before every commit, run `nix develop -c codebook-lsp lint --unique -s .`
   and ensure the spell check passes.

@@ -27,8 +27,14 @@ jobs:
       - name: Enable Nix cache
         uses: DeterminateSystems/magic-nix-cache-action@v14
 
+      - name: Lint Zig sources
+        run: nix develop --command zig build lint -- --max-warnings 0
+
       - name: Run Zig tests
         run: nix develop --command zig build test
+
+      - name: Check Zig test coverage
+        run: nix develop --command zig-cov test --format=github --include=main/ --include=simulator/ --fail-under=70
 
       - name: Build firmware
         run: nix develop --command idf.py build

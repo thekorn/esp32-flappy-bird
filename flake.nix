@@ -5,9 +5,13 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     esp-dev.url = "github:mirrexagon/nixpkgs-esp-dev";
     zls.url = "github:zigtools/zls/master";
+    zcov = {
+      url = "github:ericsssan/zcov/d5b606ab43b31fbf4ba88b6484be95cb03747de2";
+      flake = false;
+    };
   };
 
-  outputs = { nixpkgs, zls, esp-dev, ... }:
+  outputs = { nixpkgs, zls, esp-dev, zcov, ... }:
     let
       supportedSystems = [
         "x86_64-linux"
@@ -64,6 +68,13 @@
               cp zig "$out/bin/"
               cp -r lib/. "$out/lib/"
               cp -r doc/. "$out/doc/"
+              # This Xtensa snapshot has Package.Index.ptr(), while current
+              # Zig tooling uses the equivalent optional get() accessor.
+              package_index_get=$'        pub fn get(i: @This(), c: *const Configuration) ?*const Package {\n            return i.ptr(c);\n        }\n\n        pub fn depPrefixSlice(i: @This(), c: *const Configuration) [:0]const u8 {'
+              substituteInPlace "$out/lib/std/Build/Configuration.zig" \
+                --replace-fail \
+                '        pub fn depPrefixSlice(i: @This(), c: *const Configuration) [:0]const u8 {' \
+                "$package_index_get"
               runHook postInstall
             '';
           };
@@ -71,10 +82,29 @@
             url = "https://github.com/lvgl/lvgl/archive/refs/tags/v8.4.0.tar.gz";
             hash = "sha256-9IrcWUUsem3so8trM+0odNWpuqVEdtkqXOfJsV9kFFM=";
           };
+          zcov-package = pkgs.stdenv.mkDerivation {
+            pname = "zcov";
+            version = "0.1.0";
+            src = zcov;
+            nativeBuildInputs = [ zig-xtensa ];
+
+            dontConfigure = true;
+            buildPhase = ''
+              runHook preBuild
+              export ZIG_GLOBAL_CACHE_DIR="$TMPDIR/zig-global-cache"
+              zig build -Doptimize=ReleaseSafe --prefix "$out"
+              runHook postBuild
+            '';
+            installPhase = ''
+              runHook preInstall
+              runHook postInstall
+            '';
+          };
           corePackages = [
             pkgs.codebook
             esp-idf
             zig-xtensa
+            zcov-package
           ];
           commonShell = {
             LVGL_SOURCE_DIR = lvgl-source;

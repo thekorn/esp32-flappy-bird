@@ -208,7 +208,7 @@ fn render(bird_y_milli: i32, pipes: [2]Pipe, score: u16, state: GameState) void 
     positionPipe(ui.upper_pipes[1], ui.lower_pipes[1], @intCast(@divTrunc(pipes[1].x_milli, 1000)), pipes[1].gap_y);
 
     var score_buffer: [8]u8 = undefined;
-    const score_text = std.fmt.bufPrintSentinel(&score_buffer, "{d}", .{score}, 0) catch unreachable;
+    const score_text = std.mem.printSentinel(&score_buffer, "{d}", .{score}, 0) catch unreachable;
     lv_label_set_text(ui.score_label, score_text.ptr);
 
     switch (state) {
@@ -224,6 +224,7 @@ fn render(bird_y_milli: i32, pipes: [2]Pipe, score: u16, state: GameState) void 
     }
 }
 
+// zlinter-disable-next-line function_naming - ESP-IDF requires this entry point name.
 pub fn app_main() callconv(.c) void {
     platform_init();
     ui = createUi();

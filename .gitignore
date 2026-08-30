@@ -3,4 +3,5 @@
 /sdkconfig
 /sdkconfig.old
 /.zig-cache/
+/zig-pkg/
 /zig-out/

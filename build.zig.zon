@@ -1,0 +1,19 @@
+.{
+    .name = .esp32_flappy_bird,
+    .version = "0.0.0",
+    .fingerprint = 0x2f2072d6df188151, // Changing this has security and trust implications.
+    .minimum_zig_version = "0.17.0-xtensa",
+    .dependencies = .{
+        .zlinter = .{
+            .url = "git+https://github.com/KurtWagner/zlinter#4937a301d9bc06e013cf2f9fb3ee1fdc8793df1f",
+            .hash = "zlinter-0.0.1-OjQ08YxkFQBQNP_aoK_07mQdcOfv6eho-IPexfuOC4eh",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "main",
+        "simulator",
+        "test_runner.zig",
+    },
+}

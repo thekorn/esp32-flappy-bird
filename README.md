@@ -101,6 +101,18 @@ Run the host-side Zig tests with:
 zig build test
 ```
 
+Lint all project Zig sources with zero warnings allowed:
+
+```sh
+zig build lint -- --max-warnings 0
+```
+
+Run the tests with line and block coverage reporting:
+
+```sh
+zig-cov test --include=main/ --include=simulator/ --fail-under=70
+```
+
 Connect the board over USB-C, then flash it and open the serial monitor:
 
 ```sh

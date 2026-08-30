@@ -5,8 +5,10 @@ use_global = false
 words = [
   "AXS",
   "cmake",
+  "cov",
   "dialout",
   "DLV",
+  "Doptimize",
   "ESPTOOLPY",
   "Espressif",
   "esptool",
@@ -47,8 +49,11 @@ words = [
   "Waveshare",
   "Xtensa",
   "Zig",
+  "zcov",
+  "zlinter",
   "zls",
+  "zon",
 ]
 
 # Generated dependency metadata is not project-authored prose.
-ignore_paths = ["flake.lock"]
+ignore_paths = ["build.zig.zon", "flake.lock"]

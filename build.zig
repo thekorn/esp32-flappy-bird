@@ -1,9 +1,12 @@
 const std = @import("std");
 const builtin = @import("builtin");
+const zlinter = @import("zlinter");
 
 pub fn build(b: *std.Build) void {
     const simulator = b.option(bool, "simulator", "Build the native simulator") orelse false;
     const optimize = b.standardOptimizeOption(.{});
+    const coverage = b.option(bool, "coverage", "Enable zig-cov") orelse false;
+    const coverage_rt = b.option([]const u8, "coverage-rt", "Path to zig-cov-rt.o") orelse null;
 
     const game_tests = b.addTest(.{
         .root_module = b.createModule(.{
@@ -11,8 +14,10 @@ pub fn build(b: *std.Build) void {
             .target = b.graph.host,
             .optimize = optimize,
         }),
-        .test_runner = .{ .path = b.path("test_runner.zig"), .mode = .simple },
+        // Fuzz instrumentation requires the Zig build-runner test protocol.
+        .test_runner = if (coverage) null else .{ .path = b.path("test_runner.zig"), .mode = .simple },
     });
+    if (coverage) enableCoverage(game_tests, coverage_rt);
     const run_game_tests = b.addRunArtifact(game_tests);
     const simulator_tests = b.addTest(.{
         .root_module = b.createModule(.{
@@ -20,12 +25,39 @@ pub fn build(b: *std.Build) void {
             .target = b.graph.host,
             .optimize = optimize,
         }),
-        .test_runner = .{ .path = b.path("test_runner.zig"), .mode = .simple },
+        .test_runner = if (coverage) null else .{ .path = b.path("test_runner.zig"), .mode = .simple },
     });
+    if (coverage) enableCoverage(simulator_tests, coverage_rt);
     const run_simulator_tests = b.addRunArtifact(simulator_tests);
     run_simulator_tests.step.dependOn(&run_game_tests.step);
     const test_step = b.step("test", "Run the Zig tests");
     test_step.dependOn(&run_simulator_tests.step);
+
+    const lint_step = b.step("lint", "Lint Zig source code");
+    lint_step.dependOn(step: {
+        var builder = zlinter.builder(b, .{});
+        builder.addPaths(.{
+            .include_dirs = &.{ b.path("main"), b.path("simulator") },
+            .include_files = &.{ b.path("build.zig"), b.path("test_runner.zig") },
+            // These declarations mirror the LVGL C ABI and must retain C names.
+            .exclude_files = &.{b.path("simulator/lvgl.zig")},
+        });
+        builder.addRule(.{ .builtin = .field_naming }, .{
+            .struct_field_min_len = .off,
+        });
+        builder.addRule(.{ .builtin = .declaration_naming }, .{
+            .decl_name_min_len = .off,
+        });
+        builder.addRule(.{ .builtin = .function_naming }, .{
+            .exclude_export = true,
+        });
+        builder.addRule(.{ .builtin = .file_naming }, .{});
+        builder.addRule(.{ .builtin = .switch_case_ordering }, .{});
+        builder.addRule(.{ .builtin = .no_unused }, .{});
+        builder.addRule(.{ .builtin = .no_deprecated }, .{});
+        builder.addRule(.{ .builtin = .no_orelse_unreachable }, .{});
+        break :step builder.build();
+    });
 
     if (simulator) {
         buildSimulator(b, optimize);
@@ -34,7 +66,16 @@ pub fn build(b: *std.Build) void {
     }
 }
 
-fn buildFirmware(b: *std.Build, optimize: std.builtin.OptimizeMode) void {
+fn enableCoverage(test_artifact: *std.Build.Step.Compile, runtime_path: ?[]const u8) void {
+    test_artifact.use_llvm = true;
+    test_artifact.root_module.fuzz = true;
+    test_artifact.root_module.link_libc = true;
+    if (runtime_path) |path| {
+        test_artifact.root_module.addObjectFile(.{ .cwd_relative = path });
+    }
+}
+
+fn buildFirmware(b: *std.Build, optimize: std.lang.Optimize) void {
     const target = b.resolveTargetQuery(.{
         .cpu_arch = .xtensa,
         .os_tag = .freestanding,
@@ -57,7 +98,7 @@ fn buildFirmware(b: *std.Build, optimize: std.builtin.OptimizeMode) void {
     b.getInstallStep().dependOn(&install_application.step);
 }
 
-fn buildSimulator(b: *std.Build, optimize: std.builtin.OptimizeMode) void {
+fn buildSimulator(b: *std.Build, optimize: std.lang.Optimize) void {
     const target = b.standardTargetOptions(.{});
     const lvgl_source_dir = b.graph.environ_map.get("LVGL_SOURCE_DIR") orelse
         @panic("LVGL_SOURCE_DIR is not set; run inside `nix develop`");
