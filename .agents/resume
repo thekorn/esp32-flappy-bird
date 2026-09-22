@@ -7,7 +7,7 @@ sudo chmod 0711 /nix/var/nix/daemon-socket
 sudo ln -sfn /nix/var/nix/profiles/default/bin/nix /usr/local/bin/nix
 hash -r
 
-echo "[resume] Verifying Nix flakes"
+echo "[resume] Verifying devenv prerequisites"
 nix --version
 nix store info
-nix flake --help >/dev/null
+"$HOME/.nix-profile/bin/devenv" --version

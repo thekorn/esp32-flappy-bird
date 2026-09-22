@@ -5,3 +5,5 @@
 /.zig-cache/
 /zig-pkg/
 /zig-out/
+/.devenv/
+/.amp/portals/

@@ -101,11 +101,11 @@ fn buildFirmware(b: *std.Build, optimize: std.lang.Optimize) void {
 fn buildSimulator(b: *std.Build, optimize: std.lang.Optimize) void {
     const target = b.standardTargetOptions(.{});
     const lvgl_source_dir = b.graph.environ_map.get("LVGL_SOURCE_DIR") orelse
-        @panic("LVGL_SOURCE_DIR is not set; run inside `nix develop`");
+        @panic("LVGL_SOURCE_DIR is not set; run inside `devenv shell`");
     const sdl_include_dir = b.graph.environ_map.get("SDL3_INCLUDE_DIR") orelse
-        @panic("SDL3_INCLUDE_DIR is not set; run inside `nix develop`");
+        @panic("SDL3_INCLUDE_DIR is not set; run inside `devenv shell`");
     const sdl_library_dir = b.graph.environ_map.get("SDL3_LIBRARY_DIR") orelse
-        @panic("SDL3_LIBRARY_DIR is not set; run inside `nix develop`");
+        @panic("SDL3_LIBRARY_DIR is not set; run inside `devenv shell`");
     const root_module = b.createModule(.{
         .root_source_file = b.path("simulator/main.zig"),
         .target = target,

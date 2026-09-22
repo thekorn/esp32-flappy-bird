@@ -1,0 +1,10 @@
+inputs:
+  nixpkgs:
+    url: github:NixOS/nixpkgs/nixos-unstable
+  esp-dev:
+    url: github:mirrexagon/nixpkgs-esp-dev
+  zls:
+    url: github:zigtools/zls/master
+  zcov:
+    url: github:ericsssan/zcov/d5b606ab43b31fbf4ba88b6484be95cb03747de2
+    flake: false

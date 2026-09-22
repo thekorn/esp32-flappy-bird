@@ -18,18 +18,18 @@
 
 ## Development and verification
 
-- Use the Nix flake development environment; do not rely on globally installed
+- Use the devenv development environment; do not rely on globally installed
   ESP-IDF or Zig versions.
-- Build with `nix develop -c idf.py build`.
-- Before every commit, run `nix develop -c zig build test` and ensure all Zig
+- Build with `devenv shell -- idf.py build`.
+- Before every commit, run `devenv shell -- zig build test` and ensure all Zig
   tests pass.
 - Before every commit, run
-  `nix develop -c zig build lint -- --max-warnings 0` and ensure zlinter passes.
+  `devenv shell -- zig build lint -- --max-warnings 0` and ensure zlinter passes.
 - Before every commit, run
-  `nix develop -c zig-cov test --include=main/ --include=simulator/ --fail-under=70`
+  `devenv shell -- zig-cov test --include=main/ --include=simulator/ --fail-under=70`
   and ensure the coverage baseline passes.
-- Use `nix flake check --no-build` when changing the flake.
-- Before every commit, run `nix develop -c codebook-lsp lint --unique -s .`
+- Use `devenv shell -- true` when changing the development environment.
+- Before every commit, run `devenv shell -- codebook-lsp lint --unique -s .`
   and ensure the spell check passes.
 - For firmware changes, verify the build first. Test on real hardware when the
   behavior depends on the LCD, touch controller, boot configuration, or other

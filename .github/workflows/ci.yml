@@ -27,14 +27,20 @@ jobs:
       - name: Enable Nix cache
         uses: DeterminateSystems/magic-nix-cache-action@v14
 
+      - name: Install devenv from pinned nixpkgs
+        run: |
+          nixpkgs_rev="$(nix eval --impure --raw --expr 'let lock = builtins.fromJSON (builtins.readFile ./devenv.lock); in lock.nodes.${lock.nodes.root.inputs.nixpkgs}.locked.rev')"
+          nix profile install "github:NixOS/nixpkgs/$nixpkgs_rev#devenv"
+          echo "$HOME/.nix-profile/bin" >> "$GITHUB_PATH"
+
       - name: Lint Zig sources
-        run: nix develop --command zig build lint -- --max-warnings 0
+        run: devenv shell -- zig build lint -- --max-warnings 0
 
       - name: Run Zig tests
-        run: nix develop --command zig build test
+        run: devenv shell -- zig build test
 
       - name: Check Zig test coverage
-        run: nix develop --command zig-cov test --format=github --include=main/ --include=simulator/ --fail-under=70
+        run: devenv shell -- zig-cov test --format=github --include=main/ --include=simulator/ --fail-under=70
 
       - name: Build firmware
-        run: nix develop --command idf.py build
+        run: devenv shell -- idf.py build

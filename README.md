@@ -78,15 +78,22 @@ Waveshare schematic and demo.
 
 ### Prerequisites
 
-Install [Nix](https://nixos.org/download/) with flakes enabled. The flake
+Install [Nix](https://nixos.org/download/) with flakes enabled and
+[devenv](https://devenv.sh/getting-started/) (2.2 or newer). The environment
 supports x86_64 and ARM64 Linux plus ARM64 macOS, and supplies ESP-IDF, the
-ESP32-S3 GCC toolchain, esptool, OpenOCD, and the Xtensa Zig compiler.
+ESP32-S3 GCC toolchain, esptool, OpenOCD, the Xtensa Zig compiler, SDL3, and ZLS.
 
 Enter the development environment from the repository root:
 
 ```sh
-nix develop
+devenv shell
 ```
+
+For a single command, use `devenv shell -- <command>`, for example
+`devenv shell -- idf.py build`. Dependencies are pinned in `devenv.lock`;
+use `devenv update` to update them. Orb setup uses
+`devenv --profile setup shell -- true` to prepare just the command-line
+toolchains without SDL3 or ZLS.
 
 The first build downloads the pinned LVGL managed component. Build the
 firmware with:
@@ -131,7 +138,7 @@ needs to flap. After a collision, tap to start a new game.
 
 The same Zig game loop can run in a native 320×172 LVGL/SDL3 window. Mouse
 clicks and the space bar act as simulated screen taps. From the repository
-root, enter the Nix environment and build and run it with:
+root, enter the devenv environment and build and run it with:
 
 ```sh
 zig build -Dsimulator=true
@@ -153,7 +160,7 @@ idf.py build
 
 ## USB permissions on Linux
 
-The Nix shell cannot grant device permissions. On non-NixOS Linux, add your
+The devenv shell cannot grant device permissions. On non-NixOS Linux, add your
 user to the serial-device group (usually `dialout`) and log in again:
 
 ```sh

@@ -6,9 +6,11 @@ words = [
   "AXS",
   "cmake",
   "cov",
+  "devenv",
   "dialout",
   "DLV",
   "Doptimize",
+  "ericsssan",
   "ESPTOOLPY",
   "Espressif",
   "esptool",
@@ -24,8 +26,10 @@ words = [
   "lifecycle",
   "LVGL",
   "millis",
+  "mirrexagon",
   "mkdir",
   "MOSI",
+  "nixos",
   "nixpkgs",
   "noexecstack",
   "NOSYSTEM",
@@ -51,6 +55,7 @@ words = [
   "Waveshare",
   "Xtensa",
   "Zig",
+  "zigtools",
   "zcov",
   "zlinter",
   "zls",
@@ -58,4 +63,4 @@ words = [
 ]
 
 # Generated dependency metadata is not project-authored prose.
-ignore_paths = ["build.zig.zon", "flake.lock"]
+ignore_paths = ["build.zig.zon", "devenv.lock"]
