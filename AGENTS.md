@@ -38,7 +38,7 @@
 
 ## Real hardware
 
-- Real-device access must use the Amp runner named `thekorn-server-2`; the
+- Real-device access must use the Amp runner named `thekorn-amp-runner-2`; the
   board is expected to be connected there. Do not try to access ESP32 hardware
   from an orb or a different runner.
 - Resolve the live runner by name immediately before starting hardware work;
@@ -47,7 +47,7 @@
   or monitoring. Detect the actual path rather than assuming a serial number.
 - The connected target should identify as an Espressif native USB Serial/JTAG
   device and as an ESP32-S3. Do not flash if the detected target does not match.
-- If `thekorn-server-2` is unavailable or the expected board is not connected,
+- If `thekorn-amp-runner-2` is unavailable or the expected board is not connected,
   ask the user to start the runner or connect the device. Do not silently use
   another machine, and do not claim hardware validation without the board.
 - Flash using the artifacts and parameters produced by `idf.py`; avoid
