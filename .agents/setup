@@ -10,37 +10,8 @@ time_step() {
   echo "[setup] $label completed in $((SECONDS - start))s"
 }
 
-install_nix() {
-  if ! dpkg-query -W -f='${Status}' nix-bin 2>/dev/null | grep -Fq 'install ok installed'; then
-    sudo apt-get update
-    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y nix-bin
-  fi
-
-  # Debian Bookworm ships Nix 2.8, which cannot evaluate current nixpkgs. Use
-  # Nix's binary upgrade mechanism to maintain a recent installation in the
-  # system profile, then expose it ahead of Debian's /usr/bin/nix.
-  if ! /nix/var/nix/profiles/default/bin/nix --version >/dev/null 2>&1; then
-    echo "[setup] Installing a current Nix in the system profile"
-    sudo nix upgrade-nix -p /nix/var/nix/profiles/default
-  fi
-  sudo ln -sfn /nix/var/nix/profiles/default/bin/nix /usr/local/bin/nix
-  hash -r
-}
-
-time_step "Ensuring Nix is installed" install_nix
-
-echo "[setup] Enabling Nix flakes"
-nix_features="extra-experimental-features = nix-command flakes"
-if ! grep -Fqx "$nix_features" /etc/nix/nix.conf; then
-  printf '\n%s\n' "$nix_features" | sudo tee -a /etc/nix/nix.conf >/dev/null
-fi
-
-echo "[setup] Ensuring the Nix daemon is available"
-sudo systemctl enable --now nix-daemon.socket
-# Debian restricts this directory to a group that the already-running Amp
-# process cannot inherit until its next login.
-sudo chmod 0711 /nix/var/nix/daemon-socket
-
+# Orbs provide a single-user Nix in /nix with flakes enabled in
+# /etc/nix/nix.conf and nix linked into /usr/local/bin.
 echo "[setup] Installing devenv from the project's pinned nixpkgs"
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 nix --version
@@ -49,7 +20,7 @@ cd "$repo_root"
 nixpkgs_rev="$(nix eval --impure --raw --expr 'let lock = builtins.fromJSON (builtins.readFile ./devenv.lock); in lock.nodes.${lock.nodes.root.inputs.nixpkgs}.locked.rev')"
 if ! "$HOME/.nix-profile/bin/devenv" --version >/dev/null 2>&1; then
   time_step "Installing devenv" \
-    nix profile install "github:NixOS/nixpkgs/$nixpkgs_rev#devenv"
+    nix profile add "github:NixOS/nixpkgs/$nixpkgs_rev#devenv"
 fi
 sudo ln -sfn "$HOME/.nix-profile/bin/devenv" /usr/local/bin/devenv
 devenv --version
